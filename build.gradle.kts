@@ -35,6 +35,13 @@ dependencies {
 }
 
 fun versionFromGit(): String {
+    // Railway/Railpack builds do not include a .git directory.
+    if (!File(project.rootDir, ".git").exists()) {
+        val sha = System.getenv("RAILWAY_GIT_COMMIT_SHA") ?: "unknown"
+        logger.lifecycle("No .git directory found, using fallback version.")
+        return "$sha-SNAPSHOT"
+    }
+
     Grgit.open(mapOf("currentDir" to project.rootDir)).use { git ->
         val headTag = git.tag
             .list()
